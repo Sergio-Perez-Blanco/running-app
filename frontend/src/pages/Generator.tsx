@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Map } from '../components/Map';
 import { RouteCard } from '../components/RouteCard';
 import { useAuth } from '../AuthContext';
-import { routesApi, geocodeApi, type SearchResult } from '../api';
+import { routesApi, geocodeApi, paceApi, type SearchResult, type PersonalPaceStatus } from '../api';
 import type { Route, SavedRoute, SavedRouteCreate } from '../types';
 import './Generator.css';
 
@@ -11,6 +12,8 @@ export function Generator() {
   const [lat, setLat] = useState(40.416775);
   const [lng, setLng] = useState(-3.703790);
   const [distance, setDistance] = useState(10);
+  const [usePersonalPace, setUsePersonalPace] = useState(false);
+  const [paceSource, setPaceSource] = useState<'auto' | 'fitbit' | 'strava'>('auto');
   const [routes, setRoutes] = useState<Route[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState<Route | SavedRoute | null>(null);
@@ -18,6 +21,28 @@ export function Generator() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [personalPace, setPersonalPace] = useState<PersonalPaceStatus | null>(null);
+
+  useEffect(() => {
+    const loadPersonalPace = async () => {
+      if (!isAuthenticated) {
+        setPersonalPace(null);
+        setUsePersonalPace(false);
+        return;
+      }
+
+      try {
+        const status = await paceApi.status('auto');
+        setPersonalPace(status);
+        setUsePersonalPace(!!status.average_pace_min_per_km);
+      } catch {
+        setPersonalPace(null);
+        setUsePersonalPace(false);
+      }
+    };
+
+    loadPersonalPace();
+  }, [isAuthenticated]);
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
@@ -49,9 +74,15 @@ export function Generator() {
   const handleGenerate = async () => {
     setLoading(true);
     try {
-      const generatedRoutes = await routesApi.generate(lat, lng, distance);
+      const generatedRoutes = await routesApi.generate(lat, lng, distance, {
+        usePersonalPace,
+        paceSource,
+      });
       setRoutes(generatedRoutes);
       setSavedIds(new Set());
+      if (generatedRoutes.length > 0 && generatedRoutes.every((route) => route.source === 'demo')) {
+        alert('No se encontraron rutas reales en este momento. Se muestran rutas simuladas temporalmente.');
+      }
     } catch (error) {
       console.error('Error generating routes:', error);
     } finally {
@@ -62,6 +93,11 @@ export function Generator() {
   const handleSave = async (route: Route) => {
     if (!isAuthenticated) {
       alert('Debes iniciar sesión para guardar rutas');
+      return;
+    }
+
+    if (route.source === 'demo') {
+      alert('Esta ruta es simulada y no se puede guardar. Intenta generar de nuevo.');
       return;
     }
     
@@ -182,7 +218,40 @@ export function Generator() {
               <option value={42}>42 km (Maratón)</option>
             </select>
           </div>
-          
+
+          {isAuthenticated && (
+            <div className="fitbit-panel">
+              <div className="fitbit-panel-header">
+                <strong>Ritmo personalizado</strong>
+              </div>
+              <p className="fitbit-status-text">
+                {personalPace?.average_pace_min_per_km
+                  ? `Fuente ${personalPace.source}: ${personalPace.average_pace_min_per_km} min/km`
+                  : 'No hay ritmo sincronizado todavía.'}
+              </p>
+              <label className="fitbit-toggle">
+                <input
+                  type="checkbox"
+                  checked={usePersonalPace}
+                  disabled={!personalPace?.average_pace_min_per_km}
+                  onChange={(e) => setUsePersonalPace(e.target.checked)}
+                />
+                <span>Usar ritmo sincronizado</span>
+              </label>
+              <div className="form-group">
+                <label>Fuente de ritmo</label>
+                <select value={paceSource} onChange={(e) => setPaceSource(e.target.value as 'auto' | 'fitbit' | 'strava')}>
+                  <option value="auto">Auto (prioriza Strava)</option>
+                  <option value="fitbit">Fitbit</option>
+                  <option value="strava">Strava</option>
+                </select>
+              </div>
+              <p className="fitbit-status-text">
+                Gestiona conexiones y sincronización en <Link to="/integrations">tu perfil</Link>.
+              </p>
+            </div>
+          )}
+
           <button 
             className="btn-generate" 
             onClick={handleGenerate}

@@ -1,0 +1,93 @@
+.integrations-page {
+  min-height: calc(100vh - 60px);
+  padding: 24px;
+  background: #f8fafc;
+}
+
+.integrations-wrapper {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.integrations-wrapper h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: #1e293b;
+}
+
+.integrations-subtitle {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+.integration-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.integration-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.integration-head h2 {
+  font-size: 20px;
+  color: #1e293b;
+}
+
+.status-chip {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #334155;
+  background: #e2e8f0;
+}
+
+.status-chip.connected {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.integration-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: #0f766e;
+}
+
+.btn-primary.strava {
+  background: #f97316;
+}
+
+.btn-secondary {
+  background: #334155;
+}
+
+.btn-danger {
+  background: #ef4444;
+}
+
+.integrations-loading {
+  padding: 30px;
+  color: #475569;
+}

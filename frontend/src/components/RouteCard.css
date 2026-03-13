@@ -34,6 +34,17 @@
   text-transform: uppercase;
 }
 
+.route-source-badge {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9a3412;
+  background: #ffedd5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
 .route-stats {
   display: flex;
   gap: 16px;

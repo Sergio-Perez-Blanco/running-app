@@ -37,17 +37,21 @@ export function RouteCard({
 
   const routeName = 'name' in route && route.name ? route.name : `Ruta ${route.distance_km}km`;
   const routeId = 'id' in route ? route.id : 0;
+  const isDemoRoute = 'source' in route && route.source === 'demo';
 
   return (
     <div className="route-card">
       <div className="route-header">
         <h3 className="route-name">{routeName}</h3>
-        <span 
-          className="route-difficulty"
-          style={{ backgroundColor: getDifficultyColor(route.difficulty) }}
-        >
-          {difficultyLabel[route.difficulty as keyof typeof difficultyLabel] || route.difficulty}
-        </span>
+        <div>
+          <span
+            className="route-difficulty"
+            style={{ backgroundColor: getDifficultyColor(route.difficulty) }}
+          >
+            {difficultyLabel[route.difficulty as keyof typeof difficultyLabel] || route.difficulty}
+          </span>
+          {isDemoRoute && <span className="route-source-badge">Simulada</span>}
+        </div>
       </div>
       
       <div className="route-stats">

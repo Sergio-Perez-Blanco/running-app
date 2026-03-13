@@ -40,6 +40,7 @@ class RouteResponse(BaseModel):
     duration_min: float
     difficulty: str
     geometry: str
+    source: str
 
 
 class SavedRouteCreate(BaseModel):

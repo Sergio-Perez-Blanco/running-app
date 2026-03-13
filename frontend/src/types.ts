@@ -11,6 +11,7 @@ export interface Route {
   duration_min: number;
   difficulty: string;
   geometry: string;
+  source: 'ors' | 'osrm' | 'demo';
 }
 
 export interface SavedRoute {

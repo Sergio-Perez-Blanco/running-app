@@ -27,6 +27,12 @@ export function Navbar() {
               <Link to="/saved" className="nav-link">
                 Mis Rutas
               </Link>
+              <Link to="/dashboard" className="nav-link">
+                Dashboard
+              </Link>
+              <Link to="/integrations" className="nav-link">
+                Perfil
+              </Link>
             </>
           )}
         </div>
